@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тени Зимнего Разлома</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Размытый фон по бокам (картинка подставится автоматически из JS) -->
+  <div id="desktop-backdrop"></div>
+
+  <div id="app-container">
+    <!-- Фоновая музыка (трек подставится автоматически из JS) -->
+    <audio id="bg-music" loop preload="auto"></audio>
+
+    <!-- Слой парящих снежинок и магических искр -->
+    <div id="particles-layer" aria-hidden="true"></div>
+
+    <!-- Кнопка управления звуком -->
+    <button id="audio-toggle" class="icon-btn hidden" aria-label="Звук">🔊</button>
+
+    <!-- ЭКРАН 1: Ввод секретного пароля -->
+    <section id="screen-auth" class="screen active">
+      <div class="auth-card">
+        <div class="snowflake-decor">❄️</div>
+        <h1 class="title-serif">Тени Зимнего Разлома</h1>
+        <p class="subtitle">Привет, Маруся. Введи секретный код с новогодней открытки, чтобы открыть портал.</p>
+        <input type="text" id="password-input" placeholder="Введи пароль..." autocomplete="off" />
+        <p id="auth-error" class="error-text hidden">Неверный код. Проверь карточку от Тайного Санты ✨</p>
+        <button id="auth-submit" class="btn-primary">Открыть портал</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: Загрузка (0% -> 100%) -->
+    <section id="screen-loading" class="screen">
+      <div class="loading-box">
+        <div class="loader-ring"></div>
+        <h2 class="title-serif">Синхронизация миров...</h2>
+        <div class="progress-bar-wrap">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="progress-percent" class="progress-percent">0%</div>
+        <p id="loading-tip" class="loading-tip">Настраиваем звёздный компас...</p>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: Обложка (Постер + Старт) -->
+    <section id="screen-cover" class="screen">
+      <!-- Слой постера (картинка подставится автоматически из JS) -->
+      <div id="cover-bg" class="cover-bg-layer"></div>
+      <div class="cover-bottom-fade"></div>
+
+      <div class="cover-content">
+        <div class="top-resources">
+          <div class="res-badge"><span id="cups-count">3</span> ☕</div>
+          <div class="res-badge"><span id="diamonds-count">150</span> 💎</div>
+        </div>
+
+        <div class="cover-footer">
+          <span class="season-tag">СПЕЦВЫПУСК • НОВЫЙ ГОД 2027</span>
+          <p class="cover-desc">Когда привычное утро трескается по швам, только ты решаешь, кому править этими мирами.</p>
+          <button id="start-game-btn" class="btn-play">
+            ИГРАТЬ <span class="cost-pill">1 ☕</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
