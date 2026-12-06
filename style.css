@@ -52,14 +52,18 @@ body::before {
   pointer-events: none;
 }
 
-/* Контейнер смартфона с аккуратной рамкой и свечением */
+/* Контейнер смартфона с аккуратной рамкой и свечением (Жёсткий вертикальный формат 9:16) */
 #app-container {
   position: relative;
   z-index: 2;
-  width: 100%;
-  max-width: 430px;
-  height: 100vh;
-  max-height: 932px;
+  /* Жёсткий вертикальный формат 9:16: задаём только ширину, высота выводится из
+     пропорции. Так формат не ломается даже при ограничении по max-width/max-height. */
+  aspect-ratio: 9 / 16;
+  width: min(100vw, 450px, calc(100vh * (9 / 16)));
+  height: auto;
+  max-height: 100vh;
+  flex: 0 0 auto;
+  align-self: center;
   background: var(--bg-dark);
   overflow: hidden;
   box-shadow:
@@ -68,10 +72,18 @@ body::before {
     0 0 40px rgba(124, 232, 255, 0.12);
 }
 
+/* Современные мобильные браузеры: учитываем реальную высоту без адресной строки */
+@supports (height: 100dvh) {
+  #app-container {
+    width: min(100vw, 450px, calc(100dvh * (9 / 16)));
+    max-height: 100dvh;
+  }
+}
+
 /* На экранах шире телефона добавляем скругление корпуса */
 @media (min-width: 460px) {
   #app-container {
-    height: 94vh;
+    width: min(100vw, 450px, calc(94vh * (9 / 16)));
     border-radius: 32px;
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.95),
@@ -1205,4 +1217,202 @@ body::before {
   width: 100%;
   accent-color: var(--gold);
   cursor: pointer;
+}
+
+/* ==========================================
+   СТИЛИ ИГРОВОГО ЭКРАНА АКТА 1 (#screen-game)
+   ========================================== */
+#screen-game {
+  position: absolute;
+  inset: 0;
+  background-color: #050811;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#game-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 1;
+  transition: background-image 0.8s ease, filter 0.8s ease;
+}
+
+#game-blackout {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.85;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+#game-sprite {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-height: 80%;
+  max-width: 90%;
+  object-fit: contain;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#nightmare-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 10;
+}
+
+#story-pause-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 25;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 201, 107, 0.6);
+  background: radial-gradient(circle at top, #242c4c 0%, #0d1224 80%);
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(245, 201, 107, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#story-pause-btn:active {
+  transform: scale(0.9);
+}
+
+#act-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(5, 7, 15, 0.92);
+  backdrop-filter: blur(14px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  animation: cardAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.act-banner-content {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(20, 26, 48, 0.95) 0%, rgba(10, 13, 26, 0.98) 100%);
+  border: 1px solid rgba(245, 201, 107, 0.45);
+  border-radius: 24px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+}
+
+.act-num {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ice);
+  background: rgba(124, 232, 255, 0.12);
+  border: 1px solid rgba(124, 232, 255, 0.35);
+  padding: 4px 14px;
+  border-radius: 99px;
+  margin-bottom: 12px;
+}
+
+.act-name {
+  font-size: 26px;
+  color: var(--gold);
+  margin-bottom: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+}
+
+.act-line {
+  width: 60px;
+  height: 2px;
+  margin: 0 auto 20px;
+  background: linear-gradient(90deg, transparent, var(--ice), transparent);
+}
+
+#begin-act-btn {
+  width: 100%;
+}
+
+#game-dialogue {
+  position: absolute;
+  bottom: 16px;
+  left: 14px;
+  right: 14px;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(16, 22, 42, 0.92) 0%, rgba(9, 13, 26, 0.96) 100%);
+  border: 1px solid rgba(245, 201, 107, 0.35);
+  border-radius: 20px;
+  padding: 18px 20px;
+  min-height: 135px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(124, 232, 255, 0.05);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#game-speaker {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+#game-text {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #f4f6fc;
+  margin-bottom: 12px;
+}
+
+#game-text em {
+  color: #e2eeff;
+  font-style: italic;
+}
+
+#dialogue-hint {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  text-align: right;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* Эффект лёгкой встряски экрана */
+@keyframes screenShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-4px, 3px) rotate(-0.5deg); }
+  40% { transform: translate(4px, -2px) rotate(0.5deg); }
+  60% { transform: translate(-3px, -2px) rotate(-0.3deg); }
+  80% { transform: translate(3px, 2px) rotate(0.3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.screen-shake-anim {
+  animation: screenShake 0.45s ease-in-out;
 }

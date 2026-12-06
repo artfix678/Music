@@ -764,13 +764,8 @@ window.addEventListener('DOMContentLoaded', () => {
       }, 300);
     });
 
-    // Кнопка "Войти в Межмирье ❄️" (готова для подключения 1-й сцены)
-    const enterStoryBtn = document.getElementById('ep1-start-story-btn');
-    if (enterStoryBtn) {
-      enterStoryBtn.addEventListener('click', (e) => {
-        e.target.textContent = 'Открываем врата Межмирья... ✨';
-      });
-    }
+    // Кнопка «Войти в Межмирье ❄️» обрабатывается движком Акта 1
+    // (initAct1GameEngine), который переключает экран на #screen-game.
   }
 
   if (document.readyState === 'complete') {
@@ -980,7 +975,8 @@ window.addEventListener('DOMContentLoaded', () => {
       'screen-disclaimer',
       'screen-cryo-loading',
       'screen-cryo-loader',
-      'screen-cover'
+      'screen-cover',
+      'screen-game'
     ];
 
     // Следим за активным экраном: как только открыта любая сцена — крестик железно виден
@@ -1086,3 +1082,246 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', () => setTimeout(initPauseSystem, 800));
   }
 })();
+
+// ==========================================
+// 5. ИГРОВОЙ СЦЕНАРИЙ АКТА 1 И УПРАВЛЕНИЕ МУЗЫКОЙ
+// ==========================================
+const ACT1_ASSETS = {
+  nightRoomBg: 'https://github.com/artfix678/Music/blob/main/1796496892686.jpg?raw=true',
+  tiredMarusyaSprite: 'https://github.com/artfix678/Music/blob/main/1796499931045.png?raw=true',
+  morningRoomBg: 'https://github.com/artfix678/Music/blob/main/1796501078365.jpg?raw=true',
+  frightenedMarusyaSprite: 'https://github.com/artfix678/Music/blob/main/1796500064655-Photoroom.png?raw=true',
+  nightmareVideoUrl: '', // Пустая строка для видео кошмара (позже можно подставить mp4)
+  act1MusicUrl: "https://github.com/artfix678/Music/raw/refs/heads/main/Sorush's%20Purity.mp3"
+};
+
+const act1ScriptLines = [
+  {
+    speaker: 'Автор',
+    text: 'Вы сидите и готовитесь к экзаменам уже несколько часов подряд. Буквы в конспектах начинают расплываться, а в голове стоит тяжёлый гул от бесконечного потока информации.',
+    bg: ACT1_ASSETS.nightRoomBg,
+    sprite: ACT1_ASSETS.tiredMarusyaSprite,
+    action: 'normal'
+  },
+  {
+    speaker: 'Автор',
+    text: 'Вы чувствуете глубокую, накатывающую усталость, которая буквально сковывает плечи. Сил сидеть дальше не остаётся, и вы решаете немного отдохнуть.',
+    bg: ACT1_ASSETS.nightRoomBg,
+    sprite: ACT1_ASSETS.tiredMarusyaSprite,
+    action: 'normal'
+  },
+  {
+    speaker: 'Маруся',
+    text: '— Нет, всё... Голова совсем не варит. Если прочитаю ещё хоть пару строк, просто усну прямо на столе.',
+    bg: ACT1_ASSETS.nightRoomBg,
+    sprite: ACT1_ASSETS.tiredMarusyaSprite,
+    action: 'normal'
+  },
+  {
+    speaker: 'Автор',
+    text: 'Вы выключаете настольную лампу, без сил опускаетесь на кровать и закрываете глаза, постепенно погружаясь в сон и глубины собственного разума.',
+    bg: ACT1_ASSETS.nightRoomBg,
+    sprite: '',
+    action: 'fade_to_black'
+  },
+  {
+    speaker: 'Кошмар',
+    text: 'Вы видите разрушенную площадь ночного города под мрачным багровым небом... (Слот под видео кошмара)',
+    bg: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1080&q=80',
+    sprite: '',
+    action: 'video_nightmare'
+  },
+  {
+    speaker: 'Автор',
+    text: 'Вы резко вздрагиваете и подрываетесь на кровати, судорожно хватая ртом воздух. Сердце колотится где-то в горле.',
+    bg: ACT1_ASSETS.morningRoomBg,
+    sprite: ACT1_ASSETS.frightenedMarusyaSprite,
+    action: 'morning_wake'
+  },
+  {
+    speaker: 'Маруся',
+    text: '— Фух... Что это вообще было?! Слишком... слишком реалистично.',
+    bg: ACT1_ASSETS.morningRoomBg,
+    sprite: ACT1_ASSETS.frightenedMarusyaSprite,
+    action: 'normal'
+  },
+  {
+    speaker: 'Автор',
+    text: 'Вы оглядываете комнату: за окном — обычное утро, на столе — всё та же стопка тетрадей. Никаких руин, никакого чёрного неба.',
+    bg: ACT1_ASSETS.morningRoomBg,
+    sprite: '',
+    action: 'normal'
+  },
+  {
+    speaker: 'Маруся',
+    text: '«Это просто нервы и хронический недосып. Надо умыться, собраться и идти в школу, иначе окончательно сойду с ума»',
+    bg: ACT1_ASSETS.morningRoomBg,
+    sprite: '',
+    action: 'thought'
+  },
+  {
+    speaker: 'Автор',
+    text: 'Накинув куртку, вы выходите из дома и направляетесь по привычному маршруту к школе...',
+    bg: 'https://images.unsplash.com/photo-1483982258113-b72862e6cff6?auto=format&fit=crop&w=1080&q=80',
+    sprite: '',
+    action: 'end_part1'
+  }
+];
+
+let currentScriptIndex = 0;
+
+// Простая подмена фоновой музыки без сложного кроссфейда
+function switchBgMusic(url, targetVolume) {
+  const bgMusic = document.getElementById('bg-music');
+  if (!bgMusic || !url) return;
+  bgMusic.src = url;
+  bgMusic.loop = true;
+  bgMusic.volume = typeof targetVolume === 'number' ? targetVolume : 0.55;
+  const p = bgMusic.play();
+  if (p && p.catch) p.catch(() => {});
+}
+
+// Отрисовка одной реплики сценария Акта 1
+function renderScriptLine(index) {
+  const line = act1ScriptLines[index];
+  if (!line) return;
+
+  const bg = document.getElementById('game-bg');
+  const sprite = document.getElementById('game-sprite');
+  const speaker = document.getElementById('game-speaker');
+  const text = document.getElementById('game-text');
+  const blackout = document.getElementById('game-blackout');
+  const video = document.getElementById('nightmare-video');
+
+  if (bg && line.bg) bg.style.backgroundImage = `url('${line.bg}')`;
+
+  if (sprite) {
+    if (line.sprite) {
+      sprite.src = line.sprite;
+      sprite.classList.remove('hidden');
+    } else {
+      sprite.classList.add('hidden');
+    }
+  }
+
+  if (speaker) {
+    if (line.speaker) {
+      speaker.textContent = line.speaker;
+      speaker.classList.remove('hidden');
+    } else {
+      speaker.classList.add('hidden');
+    }
+  }
+
+  if (text) text.innerHTML = line.text || '';
+
+  if (blackout) {
+    blackout.classList.toggle('hidden', line.action !== 'fade_to_black');
+  }
+
+  if (video) {
+    if (line.action === 'video_nightmare' && video.src) {
+      video.classList.remove('hidden');
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.classList.add('hidden');
+    }
+  }
+}
+
+function initAct1GameEngine() {
+  const ep1StartBtn = document.getElementById('ep1-start-story-btn');
+  const screenGame = document.getElementById('screen-game');
+  const ep1IntroScreen = document.getElementById('screen-ep1-intro');
+  const coverScreen = document.getElementById('screen-cover');
+  const actBanner = document.getElementById('act-banner');
+  const beginActBtn = document.getElementById('begin-act-btn');
+  const dialogueBox = document.getElementById('game-dialogue');
+  const storyPauseBtn = document.getElementById('story-pause-btn');
+  const pauseOverlay = document.getElementById('pause-menu-overlay');
+  const bgMusic = document.getElementById('bg-music');
+  const audioToggle = document.getElementById('audio-toggle');
+
+  if (!ep1StartBtn || !screenGame) return;
+
+  // 1. Переход в Акт 1 по кнопке «Войти в Межмирье ❄️»
+  ep1StartBtn.addEventListener('click', () => {
+    if (bgMusic) {
+      switchBgMusic(ACT1_ASSETS.act1MusicUrl, 0.6);
+      if (audioToggle) {
+        audioToggle.classList.remove('hidden');
+        audioToggle.textContent = '🔊';
+      }
+    }
+    if (ep1IntroScreen) ep1IntroScreen.classList.remove('active');
+    if (coverScreen) coverScreen.classList.remove('active');
+    screenGame.classList.add('active');
+    if (actBanner) actBanner.classList.remove('hidden');
+  });
+
+  // 2. Кнопка «Начать ❄️» на заставке Акта 1 — старт диалога
+  if (beginActBtn) {
+    beginActBtn.addEventListener('click', () => {
+      if (actBanner) actBanner.classList.add('hidden');
+      currentScriptIndex = 0;
+      renderScriptLine(currentScriptIndex);
+    });
+  }
+
+  // 3. Клик по диалоговому окну — следующая реплика
+  if (dialogueBox) {
+    dialogueBox.addEventListener('click', () => {
+      currentScriptIndex++;
+      if (currentScriptIndex >= act1ScriptLines.length) {
+        currentScriptIndex = act1ScriptLines.length - 1;
+      }
+      renderScriptLine(currentScriptIndex);
+    });
+  }
+
+  // 4. Кнопка паузы ❚❚ в правом верхнем углу игрового экрана
+  if (storyPauseBtn && pauseOverlay) {
+    storyPauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nightmareVideo = document.getElementById('nightmare-video');
+      if (nightmareVideo && !nightmareVideo.paused) nightmareVideo.pause();
+      pauseOverlay.classList.add('active');
+    });
+  }
+
+  // Очистка игрового экрана и возвращение в главное меню
+  const cleanupAndReturnToCover = () => {
+    const bg = document.getElementById('game-bg');
+    const sprite = document.getElementById('game-sprite');
+    const video = document.getElementById('nightmare-video');
+    if (bg) bg.style.backgroundImage = '';
+    if (sprite) {
+      sprite.src = '';
+      sprite.classList.add('hidden');
+    }
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
+    screenGame.classList.remove('active');
+    if (ep1IntroScreen) ep1IntroScreen.classList.remove('active');
+    if (actBanner) actBanner.classList.add('hidden');
+
+    switchBgMusic(ASSETS.musicUrl, 0.55);
+
+    if (coverScreen) coverScreen.classList.add('active');
+  };
+
+  const toCoverBtn = document.getElementById('pm-to-cover-btn');
+  const resetBtn = document.getElementById('pm-reset-btn');
+  if (toCoverBtn) toCoverBtn.addEventListener('click', cleanupAndReturnToCover);
+  if (resetBtn) resetBtn.addEventListener('click', cleanupAndReturnToCover);
+}
+
+// Запускаем движок Акта 1 после того, как созданы экран рекомендации и меню паузы
+if (document.readyState === 'complete') {
+  setTimeout(initAct1GameEngine, 1000);
+} else {
+  window.addEventListener('load', () => setTimeout(initAct1GameEngine, 1000));
+}

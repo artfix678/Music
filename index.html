@@ -69,6 +69,44 @@
         </div>
       </div>
     </section>
+
+    <!-- ЭКРАН 4: Игровой экран Акта 1 (#screen-game) -->
+    <section id="screen-game" class="screen">
+      <!-- Фон игровой сцены -->
+      <div id="game-bg"></div>
+
+      <!-- Кнопка паузы -->
+      <button id="story-pause-btn" aria-label="Пауза">❚❚</button>
+
+      <!-- Спрайт персонажа -->
+      <img id="game-sprite" class="hidden" alt="Персонаж" />
+
+      <!-- Видео кошмара -->
+      <video id="nightmare-video" class="hidden" playsinline webkit-playsinline></video>
+
+      <!-- Аудио кошмара -->
+      <audio id="nightmare-audio" preload="auto"></audio>
+
+      <!-- Блэкаут (затенение экрана) -->
+      <div id="game-blackout" class="hidden"></div>
+
+      <!-- Заставка / баннер Акта 1 -->
+      <div id="act-banner" class="hidden">
+        <div class="act-banner-content">
+          <span class="act-num">АКТ I</span>
+          <h2 class="act-name title-serif">ТРЕЩИНА В РЕАЛЬНОСТИ</h2>
+          <div class="act-line"></div>
+          <button id="begin-act-btn" class="btn-primary">Начать ❄️</button>
+        </div>
+      </div>
+
+      <!-- Диалоговое окно -->
+      <div id="game-dialogue">
+        <div id="game-speaker" class="hidden">Маруся</div>
+        <div id="game-text">Нажмите, чтобы начать...</div>
+        <div id="dialogue-hint">Нажмите в любом месте для продолжения ▶</div>
+      </div>
+    </section>
   </div>
 
   <script src="script.js"></script>
